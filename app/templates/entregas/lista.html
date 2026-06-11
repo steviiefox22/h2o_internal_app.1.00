@@ -1,0 +1,82 @@
+{% extends 'entregas/base.html' %}
+{% block title %}Entregas {{ categoria }} | Controle de Entregas H2O{% endblock %}
+{% block content %}
+<section class="hero hero-inline">
+    <div>
+        <h2>Entregas {{ 'H2O Irrigação' if categoria == 'H2O' else 'Atacado' }}</h2>
+        <p>Controle completo com busca, filtro, atualização e emissão de PDF.</p>
+    </div>
+    <div class="actions">
+        <a class="btn primary" href="{{ url_for('entregas.nova', categoria=categoria) }}">Nova entrega</a>
+        <a class="btn" href="{{ url_for('entregas.relatorio_pdf_categoria', categoria=categoria, busca=busca, status=filtro_status, responsavel=filtro_responsavel) }}">Gerar PDF</a>
+    </div>
+    <div class="mobile-note">No celular, os registros ficam organizados em cards, com leitura mais limpa e botões maiores para toque.</div>
+</section>
+
+<section class="card">
+    <form method="get" class="filters">
+        <input type="text" name="busca" placeholder="Buscar cliente, telefone, cidade, produto..." value="{{ busca }}">
+        <select name="status">
+            <option value="">Todos os status</option>
+            {% for opt in ['Agendada', 'Entregue', 'Em atraso', 'Pendente'] %}
+                <option value="{{ opt }}" {% if filtro_status == opt %}selected{% endif %}>{{ opt }}</option>
+            {% endfor %}
+        </select>
+        <input type="text" name="responsavel" placeholder="Responsável" value="{{ filtro_responsavel }}">
+        <button class="btn primary" type="submit">Filtrar</button>
+        <a class="btn" href="{{ url_for('entregas.listar', categoria=categoria) }}">Limpar</a>
+    </form>
+</section>
+
+<section class="card">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Pedido</th>
+                    <th>Cliente</th>
+                    <th>Cidade/UF</th>
+                    <th>Produto / Descrição</th>
+                    <th>Qtd.</th>
+                    <th>Agendamento</th>
+                    <th>Entrega</th>
+                    <th>Pagamento</th>
+                    <th>Status</th>
+                    <th>Responsável</th>
+                    <th>Observações</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for item in entregas %}
+                <tr>
+                    <td data-label="Pedido">{{ item['numero_pedido'] or '' }}</td>
+                    <td data-label="Cliente"><div class="cliente-bloco"><strong>{{ item['cliente'] or '' }}</strong>{% if item['telefone'] %}<small>{{ item['telefone'] }}</small>{% endif %}</div></td>
+                    <td data-label="Cidade/UF">{{ item['cidade_uf'] or '' }}</td>
+                    <td data-label="Produto / Descrição">{{ item['produto_descricao'] or '' }}</td>
+                    <td data-label="Qtd.">{{ format_number(item['quantidade']) }}</td>
+                    <td data-label="Agendamento">{{ format_date(item['data_agendamento']) }}</td>
+                    <td data-label="Entrega">{{ format_date(item['data_entrega']) }}</td>
+                    <td data-label="Pagamento">{{ format_date(item['data_pagamento']) }}</td>
+                    <td data-label="Status"><span class="tag {{ item['status']|lower|replace(' ', '-') }}">{{ item['status'] }}</span></td>
+                    <td data-label="Responsável">{{ item['responsavel'] or '' }}</td>
+                    <td data-label="Observações">{{ item['observacoes'] or '' }}</td>
+                    <td data-label="Ações">
+                        <div class="actions">
+                            <a class="btn small" href="{{ url_for('entregas.editar', entrega_id=item['id']) }}">Editar</a>
+                            <form method="post" action="{{ url_for('entregas.excluir', entrega_id=item['id']) }}" onsubmit="return confirm('Deseja excluir este registro?');">
+                                <button class="btn small danger" type="submit">Excluir</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="12" class="empty">Nenhum registro encontrado.</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

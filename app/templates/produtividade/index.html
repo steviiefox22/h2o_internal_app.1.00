@@ -1,0 +1,222 @@
+{% extends 'produtividade/base.html' %}
+{% block content %}
+<section class="hero-card mt-4 mb-4">
+  <div>
+    <span class="eyebrow">Painel H2O</span>
+    <h1 class="hero-title">Gestão da produtividade dos projetistas</h1>
+    <p class="hero-text mb-0">Sistema ajustado para desktop e celular, com filtros, cadastro completo e relatórios em PDF no padrão da empresa.</p>
+  </div>
+</section>
+
+<section class="row g-3 mb-4">
+  <div class="col-6 col-xl-3">
+    <div class="metric-card">
+      <div class="metric-label">Total de clientes</div>
+      <div class="metric-value">{{ totals.clientes }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="metric-card">
+      <div class="metric-label">Área total (ha)</div>
+      <div class="metric-value">{{ '%.2f'|format(totals.area) }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="metric-card">
+      <div class="metric-label">Em negociação</div>
+      <div class="metric-value">{{ totals.negociacao }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="metric-card">
+      <div class="metric-label">Fechados</div>
+      <div class="metric-value">{{ totals.fechados }}</div>
+    </div>
+  </div>
+</section>
+
+<section class="panel-card mb-4">
+  <div class="section-header">
+    <div>
+      <h2 class="section-title">Filtros e relatórios</h2>
+      <div class="section-subtitle">Os PDFs respeitam exatamente os filtros ativos na tela.</div>
+    </div>
+  </div>
+
+  <form method="get" class="row g-3 align-items-end">
+    <div class="col-12 col-md-6 col-xl-3">
+      <label class="form-label">Projetista</label>
+      <select class="form-select form-control-h2o" name="projectist">
+        <option value="">Todos os projetistas</option>
+        {% for p in projectists %}
+          <option value="{{ p }}" {% if filters.projectist == p %}selected{% endif %}>{{ p }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-12 col-md-6 col-xl-3">
+      <label class="form-label">Status</label>
+      <select class="form-select form-control-h2o" name="status">
+        <option value="">Todos os status</option>
+        {% for status in statuses %}
+          <option value="{{ status }}" {% if filters.status == status %}selected{% endif %}>{{ status }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-12 col-md-6 col-xl-3">
+      <label class="form-label">Busca</label>
+      <input class="form-control form-control-h2o" type="text" name="search" value="{{ filters.search }}" placeholder="Cliente, cidade, UF, status ou observação">
+    </div>
+    <div class="col-6 col-md-3 col-xl-1-5">
+      <label class="form-label">1º contato de</label>
+      <input class="form-control form-control-h2o" type="date" name="contact_from" value="{{ filters.contact_from }}">
+    </div>
+    <div class="col-6 col-md-3 col-xl-1-5">
+      <label class="form-label">1º contato até</label>
+      <input class="form-control form-control-h2o" type="date" name="contact_to" value="{{ filters.contact_to }}">
+    </div>
+    <div class="col-6 col-md-3 col-xl-2">
+      <label class="form-label">Pagamento de</label>
+      <input class="form-control form-control-h2o" type="date" name="payment_from" value="{{ filters.payment_from }}">
+    </div>
+    <div class="col-6 col-md-3 col-xl-2">
+      <label class="form-label">Pagamento até</label>
+      <input class="form-control form-control-h2o" type="date" name="payment_to" value="{{ filters.payment_to }}">
+    </div>
+    <div class="col-12 col-xl-12 d-flex flex-wrap gap-2">
+      <button class="btn btn-h2o" type="submit">Aplicar filtros</button>
+      <a class="btn btn-h2o-outline" href="{{ url_for('produtividade.index') }}">Limpar</a>
+      <a class="btn btn-h2o-secondary" target="_blank" href="{{ url_for('produtividade.report_pdf', projectist=filters.projectist, status=filters.status, search=filters.search, contact_from=filters.contact_from, contact_to=filters.contact_to, payment_from=filters.payment_from, payment_to=filters.payment_to) }}">PDF da visão atual</a>
+      <a class="btn btn-h2o-secondary" target="_blank" href="{{ url_for('produtividade.report_pdf', scope='todos', status=filters.status, search=filters.search, contact_from=filters.contact_from, contact_to=filters.contact_to, payment_from=filters.payment_from, payment_to=filters.payment_to) }}">PDF de todos juntos</a>
+      {% for p in projectists %}
+        <a class="btn btn-h2o-soft" target="_blank" href="{{ url_for('produtividade.report_pdf', projectist_pdf=p, status=filters.status, search=filters.search, contact_from=filters.contact_from, contact_to=filters.contact_to, payment_from=filters.payment_from, payment_to=filters.payment_to) }}">PDF {{ p }}</a>
+      {% endfor %}
+    </div>
+  </form>
+
+  {% if filter_labels %}
+    <div class="mt-3 d-flex flex-wrap gap-2">
+      {% for label in filter_labels %}
+        <span class="filter-badge">{{ label }}</span>
+      {% endfor %}
+    </div>
+  {% endif %}
+</section>
+
+<section class="panel-card mb-4">
+  <div class="section-header">
+    <div>
+      <h2 class="section-title">Resumo por projetista</h2>
+      <div class="section-subtitle">Visão consolidada dos indicadores principais.</div>
+    </div>
+  </div>
+  <div class="table-responsive desktop-table">
+    <table class="table h2o-table summary-table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Projetista</th>
+          <th>Total de clientes</th>
+          <th>Área total (ha)</th>
+          <th>Projetos prontos</th>
+          <th>Apresentados</th>
+          <th>Em negociação</th>
+          <th>Fechados</th>
+          <th>Perdidos</th>
+          <th>Valor recebido</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in summary %}
+        <tr>
+          <td>{{ row.projectist }}</td>
+          <td>{{ row.total_clientes }}</td>
+          <td>{{ '%.2f'|format(row.area_total) }}</td>
+          <td>{{ row.projetos_prontos }}</td>
+          <td>{{ row.apresentados }}</td>
+          <td>{{ row.em_negociacao }}</td>
+          <td>{{ row.fechados }}</td>
+          <td>{{ row.perdidos }}</td>
+          <td>{{ row.valor_recebido|money_br if row.valor_recebido else 'R$ 0,00' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" class="text-center py-4 text-muted">Nenhum dado para o resumo.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel-card">
+  <div class="section-header">
+    <div>
+      <h2 class="section-title">Registros</h2>
+      <div class="section-subtitle">No celular, os registros aparecem em cartões para facilitar leitura e edição.</div>
+    </div>
+  </div>
+
+  <div class="d-none d-lg-block table-responsive desktop-table">
+    <table class="table h2o-table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Projetista</th>
+          <th>Cliente</th>
+          <th>1º contato</th>
+          <th>Área (ha)</th>
+          <th>Projeto pronto</th>
+          <th>Apresentação</th>
+          <th>Status</th>
+          <th class="text-end">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for record in records %}
+        <tr>
+          <td>{{ record.projectist }}</td>
+          <td>{{ record|client_label }}</td>
+          <td>{{ record.first_contact_date|date_br }}</td>
+          <td>{{ '%.2f'|format(record.area_ha or 0) if record.area_ha is not none else '' }}</td>
+          <td>{{ record.project_ready_date|date_br }}</td>
+          <td>{{ record.presentation_date|date_br }}</td>
+          <td><span class="status-pill">{{ record.status }}</span></td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-h2o-outline" href="{{ url_for('produtividade.edit_record', record_id=record.id) }}">Editar</a>
+            <form action="{{ url_for('produtividade.delete_record', record_id=record.id) }}" method="post" class="d-inline" onsubmit="return confirm('Deseja excluir este registro?');">
+              <button class="btn btn-sm btn-outline-danger rounded-3" type="submit">Excluir</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="text-center py-4 text-muted">Nenhum registro encontrado.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="d-lg-none mobile-records">
+    {% for record in records %}
+      <article class="mobile-record-card">
+        <div class="mobile-record-top">
+          <div>
+            <div class="mobile-client">{{ record|client_label }}</div>
+            <div class="mobile-projectist">{{ record.projectist }}</div>
+          </div>
+          <span class="status-pill">{{ record.status }}</span>
+        </div>
+        <div class="mobile-grid">
+          <div><span>1º contato</span><strong>{{ record.first_contact_date|date_br or '-' }}</strong></div>
+          <div><span>Área</span><strong>{{ '%.2f'|format(record.area_ha or 0) if record.area_ha is not none else '-' }}</strong></div>
+          <div><span>Projeto pronto</span><strong>{{ record.project_ready_date|date_br or '-' }}</strong></div>
+          <div><span>Apresentação</span><strong>{{ record.presentation_date|date_br or '-' }}</strong></div>
+        </div>
+        <div class="mobile-actions">
+          <a class="btn btn-sm btn-h2o-outline flex-fill" href="{{ url_for('produtividade.edit_record', record_id=record.id) }}">Editar</a>
+          <form action="{{ url_for('produtividade.delete_record', record_id=record.id) }}" method="post" class="flex-fill" onsubmit="return confirm('Deseja excluir este registro?');">
+            <button class="btn btn-sm btn-outline-danger rounded-3 w-100" type="submit">Excluir</button>
+          </form>
+        </div>
+      </article>
+    {% else %}
+      <div class="text-center py-4 text-muted">Nenhum registro encontrado.</div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

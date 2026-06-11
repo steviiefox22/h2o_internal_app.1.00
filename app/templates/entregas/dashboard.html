@@ -1,0 +1,50 @@
+{% extends 'entregas/base.html' %}
+{% block title %}Painel | Controle de Entregas H2O{% endblock %}
+{% block content %}
+<section class="hero hero-inline">
+    <div>
+        <h2>Painel geral</h2>
+        <p>Visão rápida das entregas H2O e Atacado, com acesso ao cadastro e aos relatórios em PDF.</p>
+    </div>
+    <div class="actions">
+        <a class="btn primary" href="{{ url_for('entregas.listar', categoria='H2O') }}">Abrir H2O</a>
+        <a class="btn" href="{{ url_for('entregas.listar', categoria='ATACADO') }}">Abrir Atacado</a>
+    </div>
+</section>
+
+<section class="stats-grid">
+    {% for categoria in ['H2O', 'ATACADO'] %}
+    <div class="card stat-card">
+        <h3>{{ 'H2O Irrigação' if categoria == 'H2O' else 'Atacado' }}</h3>
+        <div class="stat-row"><span>Registros</span><strong>{{ resumo[categoria]['registros'] or 0 }}</strong></div>
+        <div class="stat-row"><span>Agendadas</span><strong>{{ resumo[categoria]['agendadas'] or 0 }}</strong></div>
+        <div class="stat-row"><span>Entregues</span><strong>{{ resumo[categoria]['entregues'] or 0 }}</strong></div>
+        <div class="stat-row"><span>Em atraso</span><strong>{{ resumo[categoria]['atrasadas'] or 0 }}</strong></div>
+        <div class="stat-row"><span>Pendentes</span><strong>{{ resumo[categoria]['pendentes'] or 0 }}</strong></div>
+    </div>
+    {% endfor %}
+</section>
+
+<section class="card">
+    <div class="section-head">
+        <h3>Últimos registros</h3>
+        <a class="btn" href="{{ url_for('entregas.recalcular_status') }}">Recalcular status</a>
+    </div>
+    <div class="list-cards">
+        {% for item in ultimas %}
+        <div class="mini-card">
+            <div class="mini-top">
+                <strong>{{ item['cliente'] or 'Sem cliente' }}</strong>
+                <span class="tag {{ item['status']|lower|replace(' ', '-') }}">{{ item['status'] }}</span>
+            </div>
+            {% if item['telefone'] %}<div class="muted">{{ item['telefone'] }}</div>{% endif %}
+            <div class="muted">{{ item['categoria'] }} • Pedido {{ item['numero_pedido'] or '-' }}</div>
+            <div>{{ item['produto_descricao'] or '' }}</div>
+            <div class="muted">Agendamento: {{ format_date(item['data_agendamento']) }} | Entrega: {{ format_date(item['data_entrega']) }} | Pagamento: {{ format_date(item['data_pagamento']) }}</div>
+        </div>
+        {% else %}
+        <div class="empty">Nenhum registro cadastrado.</div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

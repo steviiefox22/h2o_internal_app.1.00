@@ -1,0 +1,15 @@
+[Unit]
+Description=H2O Unificado
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/h2o-unificado
+EnvironmentFile=/opt/h2o-unificado/.env
+ExecStart=/opt/h2o-unificado/.venv/bin/gunicorn -w 4 -b 0.0.0.0:8000 "run:app"
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

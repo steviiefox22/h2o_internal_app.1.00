@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Histórico - {{ cliente }}{% endblock %}
+{% block content %}
+<div class="card"><div class="card-header"><h2>Histórico do cliente: {{ cliente }}</h2></div><div class="card-body"><div class="actions" style="margin-bottom:12px;"><a class="btn btn-light" href="{{ url_for('assistencias.index') }}">Voltar</a></div><div class="table-responsive"><table><thead><tr><th>ID</th><th>Solicitação</th><th>Status</th><th>Responsável</th><th>Equipamento</th><th>Valor</th><th>Pedido</th><th>Peças</th><th>Observações</th></tr></thead><tbody>{% for item in registros %}<tr><td>#{{ item.id }}</td><td>{{ format_date_br(item.data_solicitacao) }}</td><td>{{ item.status }}</td><td>{{ item.responsavel or '' }}</td><td>{{ item.equipamento or '' }}</td><td>{{ 'R$ ' ~ format_br_money(item.valor_cobrado) if item.valor_cobrado else '' }}</td><td>{{ item.descricao_pedido }}</td><td>{{ item.pecas_utilizadas or '' }}</td><td>{{ item.observacoes or '' }}</td></tr>{% endfor %}</tbody></table></div></div></div>
+{% endblock %}

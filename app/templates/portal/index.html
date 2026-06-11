@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Portal{% endblock %}
+{% block content %}
+<div class="grid grid-3">
+    <div class="stat"><small>Produtividade</small><strong>{{ resumo.produtividade }}</strong><div class="actions" style="margin-top:12px;"><a class="btn btn-primary" href="{{ url_for('produtividade.index') }}">Abrir</a></div></div>
+    <div class="stat"><small>Boletos</small><strong>{{ resumo.boletos }}</strong><div class="actions" style="margin-top:12px;"><a class="btn btn-primary" href="{{ url_for('boletos.index') }}">Abrir</a></div></div>
+    <div class="stat"><small>Clientes de montagens</small><strong>{{ resumo.montagem_clientes }}</strong><div class="actions" style="margin-top:12px;"><a class="btn btn-primary" href="{{ url_for('montagens.index') }}">Abrir</a></div></div>
+    <div class="stat"><small>Lançamentos de montagens</small><strong>{{ resumo.montagem_lancamentos }}</strong></div>
+    <div class="stat"><small>Entregas</small><strong>{{ resumo.entregas }}</strong><div class="actions" style="margin-top:12px;"><a class="btn btn-primary" href="{{ url_for('entregas.index') }}">Abrir</a></div></div>
+    <div class="stat"><small>Assistências</small><strong>{{ resumo.assistencias }}</strong><div class="actions" style="margin-top:12px;"><a class="btn btn-primary" href="{{ url_for('assistencias.index') }}">Abrir</a></div></div>
+</div>
+<div class="card" style="margin-top:16px;"><div class="card-header"><h2>Estrutura unificada</h2></div><div class="card-body"><p>Este portal substitui o antigo gateway por portas separadas. Agora tudo roda em um único processo Flask, com blueprints internos e um único banco configurável, ideal para Linux e PostgreSQL.</p></div></div>
+{% endblock %}

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}H2O Unificado{% endblock %}</title>
+    <style>
+        :root{--blue:#0b6fc2;--dark:#093b72;--soft:#f4f8fc;--line:#d7e6f4;--text:#203040;--muted:#637487;--ok:#137a3b;--err:#b42318}
+        *{box-sizing:border-box} body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--soft);color:var(--text)}
+        a{color:var(--dark);text-decoration:none}.topbar{background:linear-gradient(135deg,var(--dark),var(--blue));color:#fff;padding:16px 20px}
+        .topbar-inner{max-width:1320px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+        .brand h1{margin:0;font-size:22px}.brand span{font-size:13px;opacity:.92}.nav{display:flex;gap:8px;flex-wrap:wrap}
+        .nav a{background:rgba(255,255,255,.12);color:#fff;padding:10px 12px;border-radius:12px;font-size:14px}.container{max-width:1320px;margin:18px auto;padding:0 14px 26px}
+        .card{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 24px rgba(9,59,114,.06);overflow:hidden}.card + .card{margin-top:16px}
+        .card-header{padding:16px 18px;border-bottom:1px solid var(--line);background:#fafcff}.card-body{padding:16px 18px}
+        .grid{display:grid;gap:14px}.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+        .stat{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 10px 24px rgba(9,59,114,.06)}.stat small{display:block;color:var(--muted);margin-bottom:8px;font-weight:700}.stat strong{font-size:22px;color:var(--dark)}
+        .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.field{display:flex;flex-direction:column;gap:6px;min-width:0}.field input,.field select,.field textarea{min-width:0}
+        label{font-size:13px;font-weight:700;color:var(--dark)}input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:14px}textarea{min-height:100px;resize:vertical}
+        .btn{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border:none;border-radius:12px;cursor:pointer;font-weight:700;font-size:14px}.btn-primary{background:linear-gradient(135deg,var(--dark),var(--blue));color:#fff}.btn-light{background:#fff;color:var(--dark);border:1px solid var(--line)}.btn-danger{background:#fff3f2;color:var(--err);border:1px solid #f1c8c3}
+        table{width:100%;border-collapse:collapse}th,td{padding:10px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:13px;vertical-align:top}th{background:#f8fbff;color:var(--dark)}
+        .badge{display:inline-block;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700}.badge.pago{background:#e8fff3;color:#0f6e47}.badge.aberto{background:#eef2ff;color:#243b7a}.badge.vencido{background:#ffe5e8;color:#b42318}.badge.hoje{background:#fff2cc;color:#915f00}.badge.futuro{background:#e4f7ea;color:#12633f}
+        .flash-wrap{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}.flash{padding:12px 14px;border-radius:12px;font-weight:700}.flash.success{background:#e9f8f0;color:var(--ok);border:1px solid #ccefdc}.flash.error{background:#fff2f3;color:var(--err);border:1px solid #ffd5d9}
+        .muted{color:var(--muted)}.table-responsive{overflow:auto}.actions{display:flex;gap:8px;flex-wrap:wrap}
+        @media (max-width:980px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr}.toolbar{display:grid;grid-template-columns:1fr}.nav{width:100%}}
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <h1>H2O Unificado</h1>
+                <span>Portal único para produtividade, boletos, montagens, entregas e assistências</span>
+            </div>
+            {% if current_user %}
+            <div class="nav">
+                <a href="{{ url_for('portal.index') }}">Portal</a>
+                <a href="{{ url_for('produtividade.index') }}">Produtividade</a>
+                <a href="{{ url_for('boletos.index') }}">Boletos</a>
+                <a href="{{ url_for('montagens.index') }}">Montagens</a>
+                <a href="{{ url_for('entregas.index') }}">Entregas</a>
+                <a href="{{ url_for('assistencias.index') }}">Assistências</a>
+                {% if current_user.is_admin %}<a href="{{ url_for('auth.usuarios') }}">Usuários</a>{% endif %}
+                <a href="{{ url_for('auth.logout') }}">Sair</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-wrap">
+                {% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}
+            </div>
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>

@@ -1,0 +1,80 @@
+{% extends 'montagens/base.html' %}
+{% block title %}Clientes | Controle de Montagens{% endblock %}
+{% block content %}
+<section class="hero-grid">
+    <div class="card stat-card">
+        <div class="stat-label">Clientes cadastrados</div>
+        <div class="stat-value">{{ totals.total_clientes }}</div>
+    </div>
+    <div class="card stat-card">
+        <div class="stat-label">Lançamentos totais</div>
+        <div class="stat-value">{{ totals.total_lancamentos }}</div>
+    </div>
+</section>
+
+<section class="grid-3">
+    <div class="card">
+        <h2>Novo cliente</h2>
+        <form method="post" action="{{ url_for('montagens.create_client') }}" class="form-grid compact">
+            <div>
+                <label>Nome do cliente</label>
+                <input type="text" name="name" placeholder="Ex.: Fazenda Santa Luzia" required>
+            </div>
+            <div class="form-actions">
+                <button type="submit">Cadastrar cliente</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>Pesquisar cliente</h2>
+        <form method="get" action="{{ url_for('montagens.index') }}" class="form-grid compact">
+            <div>
+                <label>Buscar</label>
+                <input type="text" name="q" placeholder="Digite parte do nome" value="{{ search }}">
+            </div>
+            <div class="form-actions row">
+                <button type="submit">Pesquisar</button>
+                <a href="{{ url_for('montagens.index') }}" class="button secondary">Limpar</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>Importar planilha Excel</h2>
+        <form method="post" action="{{ url_for('montagens.import_excel') }}" enctype="multipart/form-data" class="form-grid compact">
+            <div>
+                <label>Arquivo .xlsx</label>
+                <input type="file" name="arquivo_excel" accept=".xlsx,.xlsm" required>
+            </div>
+            <div class="form-actions">
+                <button type="submit">Importar planilha</button>
+            </div>
+        </form>
+        <p class="muted small-note">Importa cada aba de cliente preenchida e cria os lançamentos automaticamente.</p>
+    </div>
+</section>
+
+<section class="card">
+    <div class="section-header">
+        <h2>Clientes</h2>
+        <span class="muted">Base inspirada na sua planilha por cliente</span>
+    </div>
+    <div class="cards-list">
+        {% for client in clients %}
+        <a class="client-card" href="{{ url_for('montagens.client_detail', client_id=client.id) }}">
+            <div>
+                <div class="client-name">{{ client.name }}</div>
+                <div class="client-meta">{{ client.total_registros }} lançamento(s)</div>
+            </div>
+            <div class="client-last">
+                Último registro<br>
+                <strong>{{ client.ultima_data or '—' }}</strong>
+            </div>
+        </a>
+        {% else %}
+        <div class="empty">Nenhum cliente encontrado.</div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

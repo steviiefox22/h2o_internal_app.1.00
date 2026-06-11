@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<div class="card" style="max-width:420px;margin:60px auto 0;">
+    <div class="card-header"><h2>Entrar no sistema</h2></div>
+    <div class="card-body">
+        <form method="post">
+            <input type="hidden" name="next" value="{{ next_url }}">
+            <div class="field"><label>Usuário</label><input type="text" name="username" required></div>
+            <div class="field" style="margin-top:12px;"><label>Senha</label><input type="password" name="password" required></div>
+            <div class="actions" style="margin-top:16px;"><button class="btn btn-primary" type="submit">Entrar</button></div>
+            <p class="muted" style="margin-top:12px;">Troque a senha padrão do administrador assim que iniciar em produção.</p>
+        </form>
+    </div>
+</div>
+{% endblock %}

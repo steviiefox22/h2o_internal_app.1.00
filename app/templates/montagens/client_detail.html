@@ -1,0 +1,187 @@
+{% extends 'montagens/base.html' %}
+{% block title %}{{ client.name }} | Controle de Montagens{% endblock %}
+{% block content %}
+<section class="page-header mobile-stack">
+    <div>
+        <a href="{{ url_for('montagens.index') }}" class="back-link">← Voltar</a>
+        <h1>{{ client.name }}</h1>
+        <p class="muted">Histórico resumido de montagens por cliente</p>
+    </div>
+    <div class="page-actions actions-inline full-mobile-actions">
+        <a href="{{ url_for('montagens.export_client_csv', client_id=client.id) }}" class="button secondary">Exportar CSV</a>
+        <a href="{{ url_for('montagens.export_client_pdf', client_id=client.id) }}" class="button">Gerar PDF</a>
+    </div>
+</section>
+
+<section class="grid-2 top-align mobile-first-grid">
+    <div class="card mobile-card-priority">
+        <h2>Novo lançamento</h2>
+        <form method="post" action="{{ url_for('montagens.create_entry', client_id=client.id) }}" class="form-grid mobile-form">
+            <div>
+                <label>Data</label>
+                <input type="date" name="data" value="{{ today }}" required>
+            </div>
+            <div>
+                <label>Equipe / Montador</label>
+                <input type="text" name="equipe_montador" required>
+            </div>
+            <div>
+                <label>Chegada no cliente</label>
+                <input type="time" name="chegada_cliente">
+            </div>
+            <div>
+                <label>Saída do cliente no final do dia</label>
+                <input type="time" name="saida_cliente">
+            </div>
+            <div class="full">
+                <label>Serviço feito no dia</label>
+                <textarea name="servico_feito_dia" rows="3"></textarea>
+            </div>
+            <div class="full">
+                <label>Serviço que ainda falta</label>
+                <textarea name="servico_ainda_falta" rows="3"></textarea>
+            </div>
+            <div>
+                <label>Previsão de tempo para término</label>
+                <input type="text" name="previsao_termino" placeholder="Ex.: 2 dias">
+            </div>
+            <div>
+                <label>Tipo de problema</label>
+                <select name="tipo_problema">
+                    <option value="">Selecione</option>
+                    {% for item in problem_options %}
+                    <option value="{{ item }}">{{ item }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="full">
+                <label>Observações do problema</label>
+                <textarea name="observacoes_problema" rows="2" placeholder="Detalhes complementares sobre o problema"></textarea>
+            </div>
+            <div class="full">
+                <label>Material faltante</label>
+                <textarea name="material_faltante" rows="2"></textarea>
+            </div>
+            <div>
+                <label>Satisfação do cliente</label>
+                <select name="satisfacao_cliente">
+                    <option value="">Selecione</option>
+                    {% for item in satisfaction_options %}
+                    <option value="{{ item }}">{{ item }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="full">
+                <label>Observações da satisfação</label>
+                <textarea name="observacoes_satisfacao" rows="2" placeholder="Comentários do cliente ou da equipe"></textarea>
+            </div>
+            <div class="form-actions full sticky-submit">
+                <button type="submit">Salvar lançamento</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card mobile-secondary-card">
+        <h2>Dados do cliente</h2>
+        <form method="post" action="{{ url_for('montagens.update_client', client_id=client.id) }}" class="form-grid compact">
+            <div>
+                <label>Nome</label>
+                <input type="text" name="name" value="{{ client.name }}" required>
+            </div>
+            <div class="form-actions row">
+                <button type="submit">Atualizar nome</button>
+            </div>
+        </form>
+        <form method="post" action="{{ url_for('montagens.delete_client', client_id=client.id) }}" onsubmit="return confirm('Deseja excluir este cliente e todo o histórico?');">
+            <button type="submit" class="danger">Excluir cliente e histórico</button>
+        </form>
+    </div>
+</section>
+
+<section class="card">
+    <div class="section-header mobile-stack-start">
+        <h2>Lançamentos</h2>
+        <span class="muted">{{ entries|length }} registro(s)</span>
+    </div>
+
+    {% for entry in entries %}
+    <article class="entry-card entry-card-mobile">
+        <div class="entry-top entry-top-mobile">
+            <div>
+                <strong>{{ entry.data }}</strong>
+                <span class="badge">{{ entry.equipe_montador }}</span>
+            </div>
+        </div>
+
+        <form method="post" action="{{ url_for('montagens.update_entry', entry_id=entry.id) }}" class="form-grid mobile-form">
+            <div>
+                <label>Data</label>
+                <input type="date" name="data" value="{{ entry.data }}" required>
+            </div>
+            <div>
+                <label>Equipe / Montador</label>
+                <input type="text" name="equipe_montador" value="{{ entry.equipe_montador }}" required>
+            </div>
+            <div>
+                <label>Chegada</label>
+                <input type="time" name="chegada_cliente" value="{{ entry.chegada_cliente or '' }}">
+            </div>
+            <div>
+                <label>Saída</label>
+                <input type="time" name="saida_cliente" value="{{ entry.saida_cliente or '' }}">
+            </div>
+            <div class="full">
+                <label>Serviço feito no dia</label>
+                <textarea name="servico_feito_dia" rows="3">{{ entry.servico_feito_dia or '' }}</textarea>
+            </div>
+            <div class="full">
+                <label>Serviço que ainda falta</label>
+                <textarea name="servico_ainda_falta" rows="3">{{ entry.servico_ainda_falta or '' }}</textarea>
+            </div>
+            <div>
+                <label>Previsão de término</label>
+                <input type="text" name="previsao_termino" value="{{ entry.previsao_termino or '' }}">
+            </div>
+            <div>
+                <label>Tipo de problema</label>
+                <select name="tipo_problema">
+                    <option value="">Selecione</option>
+                    {% for item in problem_options %}
+                    <option value="{{ item }}" {% if entry.tipo_problema == item %}selected{% endif %}>{{ item }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="full">
+                <label>Observações do problema</label>
+                <textarea name="observacoes_problema" rows="2">{{ entry.observacoes_problema or "" }}</textarea>
+            </div>
+            <div class="full">
+                <label>Material faltante</label>
+                <textarea name="material_faltante" rows="2">{{ entry.material_faltante or '' }}</textarea>
+            </div>
+            <div>
+                <label>Satisfação do cliente</label>
+                <select name="satisfacao_cliente">
+                    <option value="">Selecione</option>
+                    {% for item in satisfaction_options %}
+                    <option value="{{ item }}" {% if entry.satisfacao_cliente == item %}selected{% endif %}>{{ item }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="full">
+                <label>Observações da satisfação</label>
+                <textarea name="observacoes_satisfacao" rows="2">{{ entry.observacoes_satisfacao or '' }}</textarea>
+            </div>
+            <div class="form-actions full row spread mobile-entry-actions">
+                <button type="submit">Atualizar</button>
+        </form>
+                <form method="post" action="{{ url_for('montagens.delete_entry', entry_id=entry.id) }}" onsubmit="return confirm('Deseja excluir este lançamento?');">
+                    <button type="submit" class="danger">Excluir</button>
+                </form>
+            </div>
+    </article>
+    {% else %}
+    <div class="empty">Ainda não há lançamentos para este cliente.</div>
+    {% endfor %}
+</section>
+{% endblock %}

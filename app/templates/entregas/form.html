@@ -1,0 +1,76 @@
+{% extends 'entregas/base.html' %}
+{% block title %}{{ 'Nova' if modo == 'nova' else 'Editar' }} entrega | Controle de Entregas H2O{% endblock %}
+{% block content %}
+<section class="hero">
+    <div>
+        <h2>{{ 'Nova' if modo == 'nova' else 'Editar' }} entrega</h2>
+        <p>{{ 'H2O Irrigação' if categoria == 'H2O' else 'Atacado' }}</p>
+    </div>
+</section>
+
+<section class="card">
+    <form method="post" class="form-grid">
+        <input type="hidden" name="categoria" value="{{ categoria }}">
+
+        <div>
+            <label>Nº Pedido</label>
+            <input type="text" name="numero_pedido" value="{{ entrega['numero_pedido'] or '' }}">
+        </div>
+
+        <div>
+            <label>Cliente</label>
+            <input type="text" name="cliente" value="{{ entrega['cliente'] or '' }}" required>
+        </div>
+
+        <div>
+            <label>Telefone</label>
+            <input type="text" name="telefone" value="{{ entrega['telefone'] or '' }}">
+        </div>
+
+        <div>
+            <label>Cidade/UF</label>
+            <input type="text" name="cidade_uf" value="{{ entrega['cidade_uf'] or '' }}">
+        </div>
+
+        <div>
+            <label>Quantidade</label>
+            <input type="number" step="0.01" name="quantidade" value="{{ entrega['quantidade'] or '' }}">
+        </div>
+
+        <div class="full">
+            <label>Produto / Descrição</label>
+            <input type="text" name="produto_descricao" value="{{ entrega['produto_descricao'] or '' }}">
+        </div>
+
+        <div>
+            <label>Data do agendamento</label>
+            <input type="date" name="data_agendamento" value="{{ entrega['data_agendamento'] or '' }}">
+        </div>
+
+        <div>
+            <label>Data da entrega</label>
+            <input type="date" name="data_entrega" value="{{ entrega['data_entrega'] or '' }}">
+        </div>
+
+        <div>
+            <label>Data do pagamento</label>
+            <input type="date" name="data_pagamento" value="{{ entrega['data_pagamento'] or '' }}">
+        </div>
+
+        <div>
+            <label>Responsável</label>
+            <input type="text" name="responsavel" value="{{ entrega['responsavel'] or '' }}">
+        </div>
+
+        <div class="full">
+            <label>Observações</label>
+            <textarea name="observacoes" rows="5">{{ entrega['observacoes'] or '' }}</textarea>
+        </div>
+
+        <div class="full form-actions">
+            <button class="btn primary" type="submit">{{ 'Cadastrar' if modo == 'nova' else 'Salvar alterações' }}</button>
+            <a class="btn" href="{{ url_for('entregas.listar', categoria=categoria) }}">Voltar</a>
+        </div>
+    </form>
+</section>
+{% endblock %}
